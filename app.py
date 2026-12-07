@@ -1,7 +1,7 @@
-
 import numpy as np
 import pandas as pd
 import streamlit as st
+import altair as alt
 from pathlib import Path
 
 # --------------------------------------------------
@@ -172,6 +172,10 @@ st.dataframe(
     use_container_width=True
 )
 
+# --------------------------------------------------
+# COMPARISON OF ZERO TRUST APPROACHES
+# --------------------------------------------------
+
 st.subheader("4. Comparison of Zero Trust Approaches")
 
 short_names = {
@@ -181,13 +185,52 @@ short_names = {
     "Secure Access Service Edge (SASE)": "SASE"
 }
 
-chart_data = ranking.rename(index=short_names)
+chart_data = (
+    ranking.rename(index=short_names)
+    .rename_axis("Approach")
+    .reset_index()
+    .sort_values("Rank")
+)
 
-st.bar_chart(
-    chart_data["Closeness Coefficient"],
-    horizontal=True,
-    x_label="Zero Trust Approach",
-    y_label="TOPSIS Closeness Coefficient"
+chart = alt.Chart(chart_data).mark_bar(
+    color="#4C78A8",
+    size=30
+).encode(
+    x=alt.X(
+        "Closeness Coefficient:Q",
+        title="TOPSIS Closeness Coefficient",
+        scale=alt.Scale(domain=[0, 1]),
+        axis=alt.Axis(
+            labelFontSize=16,
+            titleFontSize=16,
+            format=".1f",
+            tickCount=11
+        )
+    ),
+    y=alt.Y(
+        "Approach:N",
+        title="Zero Trust Approach",
+        sort=chart_data["Approach"].tolist(),
+        axis=alt.Axis(
+            labelFontSize=16,
+            titleFontSize=16
+        )
+    ),
+    tooltip=[
+        "Approach:N",
+        "Rank:Q",
+        alt.Tooltip(
+            "Closeness Coefficient:Q",
+            format=".4f"
+        )
+    ]
+).properties(
+    height=240
+)
+
+st.altair_chart(
+    chart,
+    use_container_width=True
 )
 
 # --------------------------------------------------
