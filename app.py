@@ -208,14 +208,15 @@ chart = alt.Chart(chart_data).mark_bar(
         )
     ),
     y=alt.Y(
-        "Approach:N",
-        title="Zero Trust Approach",
-        sort=chart_data["Approach"].tolist(),
-        axis=alt.Axis(
-            labelFontSize=16,
-            titleFontSize=16
-        )
-    ),
+    "Approach:N",
+    title="Zero Trust Approach",
+    sort=chart_data["Approach"].tolist(),
+    axis=alt.Axis(
+        labelFontSize=16,
+        titleFontSize=16,
+        labelLimit=300
+    )
+),
     tooltip=[
         "Approach:N",
         "Rank:Q",
